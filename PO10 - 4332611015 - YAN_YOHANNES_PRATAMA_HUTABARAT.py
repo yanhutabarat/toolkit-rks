@@ -66,7 +66,9 @@ def jalankan_cek_port():
     for p in daftar_port:
         print(p, cek_port(p))
 
-
+# Soal 3
+# Cari di cheat sheet cara menangani berkas yang tidak ada,
+# lalu terapkan saat program memuat data (port.txt)
 # Penerapan Cheat Sheet untuk menjawab soal nomor 3
 
 def hitung_hash_file(nama_file, ukuran_blok: int = 65536) -> str:
