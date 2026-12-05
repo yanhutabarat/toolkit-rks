@@ -67,6 +67,8 @@ def jalankan_cek_port():
         print(p, cek_port(p))
 
 
+# Penerapan Cheat Sheet untuk menjawab soal nomor 3
+
 def hitung_hash_file(nama_file, ukuran_blok: int = 65536) -> str:
     if not os.path.isfile(nama_file):
         raise FileNotFoundError(f"File '{nama_file}' tidak ditemukan.")
