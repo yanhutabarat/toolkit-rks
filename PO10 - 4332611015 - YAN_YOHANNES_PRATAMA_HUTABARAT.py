@@ -7,6 +7,7 @@
 # Tambahkan Pilihan "3. Cek Integrasi Berkas" ke menu,
 # memakai fungsi hash berkas dari pekan IX.
 
+import hashlib
 import os
 
 def main():
@@ -18,7 +19,7 @@ def main():
         if pilih == "1":
             jalankan_cek_port()
         elif pilih == "2":
-            print("-> menu hash")
+            hash_ke_baseline(FILE_PORTS, FILE_BASELINE)
         elif pilih == "0":
             print("Sampai jumpa")
             break
@@ -27,7 +28,7 @@ def main():
 
 PORT_BAHAYA = [21, 23, 3389]
 FILE_PORTS = "ports.txt"
-
+FILE_BASELINE = "baseline.txt"
 
 def baca_ports(FILE_PORTS):
     daftar_port = []
@@ -63,6 +64,37 @@ def jalankan_cek_port():
     for p in daftar_port:
         print(p, cek_port(p))
 
+
+def hitung_hash_file(nama_file, ukuran_blok: int = 65536) -> str:
+    if not os.path.isfile(nama_file):
+        raise FileNotFoundError(f"File '{nama_file}' tidak ditemukan.")
+
+    hasher = hashlib.sha256()
+    with open(nama_file, "rb") as f:
+        while True:
+            blok = f.read(ukuran_blok)
+            if not blok:
+                break
+            hasher.update(blok)
+    return hasher.hexdigest()
+
+
+def hash_ke_baseline(nama_file_sumber=FILE_PORTS, nama_file_baseline=FILE_BASELINE):
+    try:
+        hasil_hash = hitung_hash_file(nama_file_sumber)
+    except (FileNotFoundError, OSError) as err:
+        print(f"Hasil hash: Gagal ({err})")
+        print(f"Status simpan ke {nama_file_baseline}: Tidak berhasil")
+        return
+
+    print(f"Hasil hash ({nama_file_sumber}): {hasil_hash}")
+
+    try:
+        with open(nama_file_baseline, "w") as f:
+            f.write(f"{hasil_hash}\n")
+        print(f"Status simpan ke {nama_file_baseline}: Berhasil")
+    except OSError as err:
+        print(f"Status simpan ke {nama_file_baseline}: Tidak berhasil ({err})")
 
 if __name__ == "__main__":
     main()
