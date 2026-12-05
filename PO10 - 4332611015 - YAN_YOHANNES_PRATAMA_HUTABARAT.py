@@ -13,13 +13,15 @@ import os
 def main():
     while True:
         print("\n== TOOLKIT RKS ==")
-        print("1. Cek port\n2. Hash\n0. Keluar")
+        print("1. Cek port\n2. Hash\n3. Cek Integritas\n0. Keluar")
         pilih = input("Pilih: ").strip()
 
         if pilih == "1":
             jalankan_cek_port()
         elif pilih == "2":
             hash_ke_baseline(FILE_PORTS, FILE_BASELINE)
+        elif pilih == "3":
+            cek_integritas(FILE_PORTS, FILE_BASELINE)
         elif pilih == "0":
             print("Sampai jumpa")
             break
@@ -95,6 +97,38 @@ def hash_ke_baseline(nama_file_sumber=FILE_PORTS, nama_file_baseline=FILE_BASELI
         print(f"Status simpan ke {nama_file_baseline}: Berhasil")
     except OSError as err:
         print(f"Status simpan ke {nama_file_baseline}: Tidak berhasil ({err})")
+
+
+# Fitur ke 3 untuk menjawab soal nomor 1
+
+def cek_integritas(nama_file_sumber=FILE_PORTS, nama_file_baseline=FILE_BASELINE):
+    if not os.path.isfile(nama_file_baseline):
+        print(f"File '{nama_file_baseline}' belum ada. Jalankan menu 2 terlebih dahulu.")
+        print("Status integritas : Tidak dapat diperiksa")
+        return
+
+    try:
+        hash_sekarang = hitung_hash_file(nama_file_sumber)
+    except (FileNotFoundError, OSError) as err:
+        print(f"Gagal menghitung hash '{nama_file_sumber}': {err}")
+        print("Status integritas : Tidak dapat diperiksa")
+        return
+
+    try:
+        with open(nama_file_baseline, "r") as f:
+            hash_baseline = f.read().strip()
+    except OSError as err:
+        print(f"Gagal membaca '{nama_file_baseline}': {err}")
+        print("Status integritas : Tidak dapat diperiksa")
+        return
+
+    print(f"Nama Berkas : {nama_file_sumber}")
+
+    if hash_sekarang == hash_baseline:
+        print(f"Status integritas : AMAN (file {nama_file_sumber} tidak berubah)")
+    else:
+        print(f"Status integritas: BERUBAH (isi file {nama_file_sumber} berbeda dari baseline)")
+
 
 if __name__ == "__main__":
     main()
